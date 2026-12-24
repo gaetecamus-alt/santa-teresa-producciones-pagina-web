@@ -102,6 +102,34 @@ function buildRawEmail(from: string, to: string, subject: string, body: string):
   ].join("\r\n");
 }
 
+// Safari (iPhone, iPad y Mac) pide los videos por partes y no los reproduce si recibe el
+// archivo entero; los static assets responden siempre 200, así que la parte se arma aquí.
+async function serveVideoRange(request: Request, env: Env): Promise<Response> {
+  const headers = new Headers(request.headers);
+  headers.delete("Range");
+  const full = await env.ASSETS.fetch(new Request(request.url, { method: "GET", headers }));
+  const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") ?? "");
+  if (full.status !== 200 || !match || (!match[1] && !match[2])) return full;
+
+  const body = await full.arrayBuffer();
+  const size = body.byteLength;
+  // "bytes=-500" pide los últimos 500 bytes
+  const start = match[1] ? Number(match[1]) : Math.max(size - Number(match[2]), 0);
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+
+  const partHeaders = new Headers(full.headers);
+  partHeaders.set("Accept-Ranges", "bytes");
+  if (start > end) {
+    partHeaders.set("Content-Range", `bytes */${size}`);
+    partHeaders.delete("Content-Length");
+    return new Response(null, { status: 416, headers: partHeaders });
+  }
+  partHeaders.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  partHeaders.set("Content-Length", String(end - start + 1));
+  const part = request.method === "HEAD" ? null : body.slice(start, end + 1);
+  return new Response(part, { status: 206, headers: partHeaders });
+}
+
 export default {
   // Handle incoming emails (Email Routing)
   async email(message: ForwardableEmailMessage, env: Env, ctx: ExecutionContext) {
@@ -195,6 +223,10 @@ export default {
           { status: 500, headers: corsHeaders }
         );
       }
+    }
+
+    if (url.pathname.endsWith(".mp4") && request.headers.has("Range")) {
+      return serveVideoRange(request, env);
     }
 
     // All other requests → serve static assets (index.html, img/, etc.)

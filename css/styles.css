@@ -1252,12 +1252,15 @@ section[id] { scroll-margin-top: 64px; }
   .hero-stats { gap: 28px; }
 }
 
-@media (max-width: 1180px) {
+/* Seis enlaces más el botón: antes de apretarse en dos líneas, se compactan y luego pasan al menú */
+.nav-links a, .nav-brand-main, .btn-cotizar { white-space: nowrap; }
+
+@media (max-width: 1300px) {
   .nav-links { gap: 22px; }
   .nav-links a { letter-spacing: 1.5px; }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
   nav .nav-links { display: none; }
   nav .btn-cotizar { margin-left: auto; }
   .nav-toggle { display: block; }
