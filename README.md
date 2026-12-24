@@ -44,6 +44,8 @@ for w in 480 800 1200 1440; do cwebp -q 80 -m 6 -sharp_yuv -resize $w 0 nombre.w
 
 En la portada solo la primera foto carga al abrir; las demás llevan `data-src`/`data-srcset` y llegan después.
 
+**Caché.** `withCache` (en `src/index.ts`) define cuánto guarda el navegador: fotos, videos y fuentes, 30 días; páginas, CSS y JS, 5 minutos. Una foto, video o fuente que cambia **debe subirse con otro nombre**: con el mismo, algunas personas verían la anterior hasta 30 días.
+
 Cada landing tiene su FAQ visible y un `FAQPage` en el `<head>` con **exactamente las mismas preguntas**: si editas una, edita la otra.
 
 ## Tecnologías

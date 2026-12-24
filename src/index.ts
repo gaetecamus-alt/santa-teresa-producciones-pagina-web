@@ -102,6 +102,18 @@ function buildRawEmail(from: string, to: string, subject: string, body: string):
   ].join("\r\n");
 }
 
+// Cuánto guarda el navegador cada archivo. Sin esto los static assets salen con max-age=0 y se
+// vuelven a consultar en cada página. Una foto, video o fuente nueva debe llevar otro nombre.
+function withCache(url: URL, response: Response): Response {
+  if (![200, 206, 304].includes(response.status)) return response;
+  let value = "public, max-age=300"; // páginas
+  if (/\.(webp|png|jpg|mp4|woff2)$/.test(url.pathname)) value = "public, max-age=2592000";
+  else if (/\.(css|js)$/.test(url.pathname)) value = "public, max-age=300, stale-while-revalidate=604800";
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", value);
+  return new Response(response.body, { status: response.status, headers });
+}
+
 // Safari (iPhone, iPad y Mac) pide los videos por partes y no los reproduce si recibe el
 // archivo entero; los static assets responden siempre 200, así que la parte se arma aquí.
 async function serveVideoRange(request: Request, env: Env): Promise<Response> {
@@ -226,10 +238,10 @@ export default {
     }
 
     if (url.pathname.endsWith(".mp4") && request.headers.has("Range")) {
-      return serveVideoRange(request, env);
+      return withCache(url, await serveVideoRange(request, env));
     }
 
     // All other requests → serve static assets (index.html, img/, etc.)
-    return env.ASSETS.fetch(request);
+    return withCache(url, await env.ASSETS.fetch(request));
   },
 };
