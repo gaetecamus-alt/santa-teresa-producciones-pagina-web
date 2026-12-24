@@ -1122,7 +1122,7 @@ section[id] { scroll-margin-top: 64px; }
 .hf-back { margin-bottom: 36px; }
 .hf-back:hover, .hf-link:hover { color: #8a6d2f; }
 
-.hf-cover { display: block; width: 100%; max-height: 630px; object-fit: cover; }
+.hf-cover { display: block; width: 100%; height: auto; max-height: 630px; object-fit: cover; }
 
 .hf-meta {
   display: flex; flex-wrap: wrap; gap: 20px 56px;
