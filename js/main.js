@@ -1,3 +1,23 @@
+// Navegación instantánea (Chrome y Edge): al acercarse a un enlace interno, la página siguiente
+// se prepara en segundo plano. Google Tag Manager espera a que se vea (ver el <head>).
+if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+  const not = ['a[target="_blank"]', 'a[href^="#"]', 'a[download]'];
+  if (location.pathname === '/') not.push('a[href^="/#"]');
+  const rules = document.createElement('script');
+  rules.type = 'speculationrules';
+  rules.textContent = JSON.stringify({
+    prerender: [{
+      where: { and: [
+        { href_matches: '/*' },
+        { not: { href_matches: '/(api|img)/*' } },
+        { not: { selector_matches: not.join(', ') } },
+      ] },
+      eagerness: 'moderate',
+    }],
+  });
+  document.head.append(rules);
+}
+
 // Menú móvil: el botón solo existe si hay JavaScript
 const nav = document.querySelector('nav');
 const navLinks = nav && nav.querySelector('.nav-links');
@@ -36,13 +56,13 @@ if (heroBg) {
 const revealEls = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
+    entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        entry.target.classList.add('visible');
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, { rootMargin: '0px 0px 10% 0px' });
   revealEls.forEach(el => observer.observe(el));
 } else {
   revealEls.forEach(el => el.classList.add('visible'));

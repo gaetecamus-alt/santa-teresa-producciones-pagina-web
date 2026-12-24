@@ -34,6 +34,20 @@ Sitio estático con una home y una landing por servicio, optimizado para SEO loc
 
 Nav, footer y botón de WhatsApp están **duplicados en cada página** (HTML estático, sin build). Si cambias el teléfono, un enlace del menú o el footer, actualízalo en todos los `.html`.
 
+## Rendimiento
+
+**Fotos.** Cada foto tiene versiones de 480, 800 y 1.200 px, más una grande recomprimida (1.440 o 1.080 px), y el navegador elige con `srcset`/`sizes`. Al agregar una foto `nombre.webp`, crea sus tamaños y copia el `srcset` de una imagen parecida:
+
+```bash
+for w in 480 800 1200 1440; do cwebp -q 80 -m 6 -sharp_yuv -resize $w 0 nombre.webp -o nombre-$w.webp; done
+```
+
+En la portada solo la primera foto carga al abrir; las demás llevan `data-src`/`data-srcset` y llegan después.
+
+**Caché.** `withCache` (en `src/index.ts`) define cuánto guarda el navegador: fotos, videos y fuentes, 30 días; páginas, CSS y JS, 5 minutos. Una foto, video o fuente que cambia **debe subirse con otro nombre**: con el mismo, algunas personas verían la anterior hasta 30 días.
+
+**Navegación.** `main.js` agrega reglas de precarga: en Chrome y Edge la página siguiente se prepara al acercarse a un enlace. Google Tag Manager espera a que la página se vea (`prerenderingchange`), para no contar visitas que no ocurrieron.
+
 Cada landing tiene su FAQ visible y un `FAQPage` en el `<head>` con **exactamente las mismas preguntas**: si editas una, edita la otra.
 
 ## Tecnologías
