@@ -1,3 +1,28 @@
+// Menú móvil: el botón solo existe si hay JavaScript
+const nav = document.querySelector('nav');
+const navLinks = nav && nav.querySelector('.nav-links');
+if (navLinks) {
+  navLinks.id = 'nav-links';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'nav-toggle';
+  toggle.setAttribute('aria-controls', 'nav-links');
+  toggle.innerHTML = '<span></span><span></span><span></span>';
+  const setOpen = (open) => {
+    nav.classList.toggle('nav-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  };
+  setOpen(false);
+  nav.append(toggle);
+  toggle.addEventListener('click', () => setOpen(!nav.classList.contains('nav-open')));
+  navLinks.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('nav-open')) { setOpen(false); toggle.focus(); }
+  });
+}
+
 // Parallax del hero (solo en la home)
 const heroBg = document.getElementById('heroBg');
 if (heroBg) {

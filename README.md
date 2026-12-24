@@ -17,11 +17,14 @@ Sitio estático con una home y una landing por servicio, optimizado para SEO loc
 ├── banqueteria-catering.html               # /banqueteria-catering
 ├── matrimonios.html                        # /matrimonios
 ├── eventos-corporativos.html               # /eventos-corporativos
+├── huechuraba-fest.html, canal-13.html,    # Páginas de «Últimos eventos» (estilos .hf-* en styles.css; videos en .mp4)
+│   matrimonio-noviciado.html, fundo-el-molino.html
 ├── 404.html                                # Página de error (status 404)
 ├── politica-de-privacidad.html             # /politica-de-privacidad
 ├── css/styles.css                          # Estilos compartidos
 ├── js/main.js                              # Animaciones, formulario y medición (dataLayer, origen, Ref de WhatsApp)
 ├── img/                                    # Imágenes (.webp publicadas; .jpg/.png originales no se publican)
+│                                           # Cada foto de evento (IMG_*.webp) tiene su miniatura IMG_*-800.webp para tarjetas y galerías
 ├── llms.txt                                # Resumen del negocio para asistentes de IA
 ├── sitemap.xml / robots.txt
 ├── src/index.ts                            # Worker: redirect www → apex, /api/contact, /api/lead-ref, /api/lead-refs.csv, email
