@@ -68,6 +68,40 @@ if ('IntersectionObserver' in window) {
   revealEls.forEach(el => el.classList.add('visible'));
 }
 
+// Videos de eventos: parten solos y sin sonido al llegar a ellos, y se pausan al salir de la
+// pantalla. Si la persona pausa, no vuelven a partir. Se respeta el ahorro de datos y la
+// preferencia de menos movimiento; si el navegador lo impide, queda el botón de reproducir.
+const autoVideos = document.querySelectorAll('.hf-video video');
+const saveData = navigator.connection && navigator.connection.saveData;
+if (autoVideos.length && 'IntersectionObserver' in window && !saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  autoVideos.forEach((video) => {
+    let started = false;
+    let stoppedByUser = false;
+    let pausing = false;
+
+    video.addEventListener('play', () => { stoppedByUser = false; });
+    video.addEventListener('pause', () => {
+      if (!pausing && !document.hidden) stoppedByUser = true;
+      pausing = false;
+    });
+
+    const watch = () => new IntersectionObserver((entries) => {
+      const visible = entries[entries.length - 1].intersectionRatio > 0.35;
+      if (visible && video.paused && !stoppedByUser) {
+        if (!started) { video.muted = true; video.loop = true; started = true; }
+        video.play().catch(() => {});
+      } else if (!visible && !video.paused) {
+        pausing = true;
+        video.pause();
+      }
+    }, { threshold: [0, 0.4] }).observe(video);
+
+    // Primero termina de cargar la página
+    if (document.readyState === 'complete') watch();
+    else window.addEventListener('load', watch, { once: true });
+  });
+}
+
 // ── Medición: eventos para GTM (GA4, Google Ads, Meta) ──
 window.dataLayer = window.dataLayer || [];
 const pageService = location.pathname.replace(/^\/|\.html$|\/$/g, '') || 'home';
