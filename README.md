@@ -46,6 +46,8 @@ En la portada solo la primera foto carga al abrir; las demás llevan `data-src`/
 
 **Caché.** `withCache` (en `src/index.ts`) define cuánto guarda el navegador: fotos, videos y fuentes, 30 días; páginas, CSS y JS, 5 minutos. Una foto, video o fuente que cambia **debe subirse con otro nombre**: con el mismo, algunas personas verían la anterior hasta 30 días.
 
+**Navegación.** `main.js` agrega reglas de precarga: en Chrome y Edge la página siguiente se prepara al acercarse a un enlace. Google Tag Manager espera a que la página se vea (`prerenderingchange`), para no contar visitas que no ocurrieron.
+
 Cada landing tiene su FAQ visible y un `FAQPage` en el `<head>` con **exactamente las mismas preguntas**: si editas una, edita la otra.
 
 ## Tecnologías
