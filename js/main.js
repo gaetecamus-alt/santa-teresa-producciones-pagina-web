@@ -107,6 +107,40 @@ window.dataLayer = window.dataLayer || [];
 const pageService = location.pathname.replace(/^\/|\.html$|\/$/g, '') || 'home';
 const track = (event, params = {}) => window.dataLayer.push({ event, page_service: pageService, ...params });
 
+// Google Ads — cuenta de búsqueda Santa Teresa (sin modificar el GTM existente).
+// Se mide el clic de WhatsApp y por separado el formulario confirmado. No se envían datos
+// de contacto ni valores monetarios a esta integración.
+const santaAdsId = 'AW-18663042820';
+const santaAdsEvents = {
+  whatsapp: 'AW-18663042820/9vr9CKTL7NgdEITencNF',
+  quote: 'AW-18663042820/JYtYCPzS7NgdEITencNF',
+};
+function santaAdsGtag() { window.dataLayer.push(arguments); }
+let santaAdsReady = false;
+function initSantaAds() {
+  if (santaAdsReady) return;
+  santaAdsReady = true;
+  santaAdsGtag('js', new Date());
+  santaAdsGtag('config', santaAdsId, { allow_ad_personalization_signals: false });
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + santaAdsId;
+  document.head.append(tag);
+}
+if (document.prerendering) {
+  document.addEventListener('prerenderingchange', initSantaAds, { once: true });
+} else {
+  initSantaAds();
+}
+function reportSantaAdsConversion(type) {
+  if (!santaAdsEvents[type]) return;
+  try {
+    initSantaAds();
+    santaAdsGtag('event', 'conversion', { send_to: santaAdsEvents[type] });
+  } catch (_) { /* la medición no debe interrumpir el contacto */ }
+}
+
+
 const store = {
   get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
@@ -184,6 +218,7 @@ document.addEventListener('click', (e) => {
       a.href = url.toString();
     }
     track('whatsapp_click', { link_location: where, wa_ref: ref });
+    reportSantaAdsConversion('whatsapp');
     saveLeadRef(ref, where);
   } else if (/cloudfront\.net\/steresa\/.+\.pdf$/i.test(href)) {
     track('catalog_download', { link_location: where });
@@ -221,6 +256,7 @@ if (contactForm) {
       });
       const data = await res.json();
       if (data.success) {
+        reportSantaAdsConversion('quote');
         // Solo se cuenta el lead cuando Web3Forms confirma el envío
         track('generate_lead', {
           form_name: 'cotizacion',
