@@ -217,7 +217,7 @@ document.addEventListener('click', (e) => {
       url.search = '?text=' + encodeURIComponent(`${text} (Ref: ${ref})`);
       a.href = url.toString();
     }
-    track('whatsapp_click', { link_location: where, wa_ref: ref });
+    track('whatsapp_click', { link_location: where, wa_ref: ref, quote_topic: quoteTopic ? requestedTopic : 'general' });
     reportSantaAdsConversion('whatsapp');
     saveLeadRef(ref, where);
   } else if (/cloudfront\.net\/steresa\/.+\.pdf$/i.test(href)) {
@@ -229,9 +229,48 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// Solo se aceptan identificadores públicos. Nunca trasladar texto del visitante a la URL.
+const quoteTopics = new Map([
+  ['arriendo-carpas-eventos', 'el arriendo de una carpa beduina'],
+  ['arriendo-mobiliario-eventos', 'el arriendo de mobiliario'],
+  ['arriendo-equipamiento-gastronomico', 'el arriendo de equipamiento gastronómico'],
+  ['banqueteria-catering', 'banquetería para mi evento'],
+  ['decoracion', 'decoración y ambientación'],
+  ['produccion-tecnica', 'producción técnica'],
+  ['matrimonios', 'la producción de mi matrimonio'],
+  ['eventos-corporativos', 'un evento corporativo'],
+  ['huechuraba-fest', 'un montaje con dos zonas como en Huechuraba Fest'],
+  ['canal-13', 'un montaje como el de Canal 13'],
+  ['matrimonio-noviciado', 'un matrimonio como el de Noviciado'],
+  ['fundo-el-molino', 'un evento de empresa como el de Fundo El Molino'],
+]);
+const quotePage = location.pathname.replace(/^\//, '').replace(/(\.html|\/)$/, '');
+const requestedTopic = quotePage === 'index' || !quotePage
+  ? new URLSearchParams(location.search).get('cotizar')
+  : quotePage;
+const quoteTopic = quoteTopics.get(requestedTopic);
+if (quoteTopic) {
+  const message = 'Hola Santa Teresa, quisiera cotizar ' + quoteTopic + '.';
+  const detail = document.getElementById('detalle');
+  if (detail && !detail.value) detail.value = message + ' ';
+  document.querySelectorAll('a[href^="https://wa.me/"]').forEach(link => {
+    const url = new URL(link.href);
+    url.searchParams.set('text', message);
+    link.href = url.href;
+  });
+}
+
 // Formulario de contacto (Web3Forms), solo existe en la home
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
+  const floatingLink = document.querySelector('.wa-float');
+  if (floatingLink && 'IntersectionObserver' in window) {
+    const visibility = new IntersectionObserver(entries => {
+      floatingLink.hidden = entries[entries.length - 1].isIntersecting;
+    });
+    visibility.observe(contactForm);
+  }
+
   // Campos ocultos: cada correo de cotización llega con su origen y keyword
   const setField = (name, value) => { const input = contactForm.querySelector(`input[name="${name}"]`); if (input) input.value = value || ''; };
   let origen = [attribution.utm_source, attribution.utm_medium].filter(Boolean).join(' / ');
@@ -260,6 +299,7 @@ if (contactForm) {
         // Solo se cuenta el lead cuando Web3Forms confirma el envío
         track('generate_lead', {
           form_name: 'cotizacion',
+          quote_topic: quoteTopic ? requestedTopic : 'general',
           event_type: form.tipo.value.trim().slice(0, 100),
           wa_ref: ref,
           user_data: { email: form.email.value.trim().toLowerCase() },
