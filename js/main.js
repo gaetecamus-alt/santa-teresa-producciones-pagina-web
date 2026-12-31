@@ -217,7 +217,7 @@ document.addEventListener('click', (e) => {
       url.search = '?text=' + encodeURIComponent(`${text} (Ref: ${ref})`);
       a.href = url.toString();
     }
-    track('whatsapp_click', { link_location: where, wa_ref: ref });
+    track('whatsapp_click', { link_location: where, wa_ref: ref, quote_topic: quoteTopic ? requestedTopic : 'general' });
     reportSantaAdsConversion('whatsapp');
     saveLeadRef(ref, where);
   } else if (/cloudfront\.net\/steresa\/.+\.pdf$/i.test(href)) {
@@ -235,6 +235,8 @@ const quoteTopics = new Map([
   ['arriendo-mobiliario-eventos', 'el arriendo de mobiliario'],
   ['arriendo-equipamiento-gastronomico', 'el arriendo de equipamiento gastronómico'],
   ['banqueteria-catering', 'banquetería para mi evento'],
+  ['decoracion', 'decoración y ambientación'],
+  ['produccion-tecnica', 'producción técnica'],
   ['matrimonios', 'la producción de mi matrimonio'],
   ['eventos-corporativos', 'un evento corporativo'],
   ['huechuraba-fest', 'un montaje con dos zonas como en Huechuraba Fest'],
@@ -243,7 +245,10 @@ const quoteTopics = new Map([
   ['fundo-el-molino', 'un evento de empresa como el de Fundo El Molino'],
 ]);
 const quotePage = location.pathname.replace(/^\//, '').replace(/(\.html|\/)$/, '');
-const quoteTopic = quoteTopics.get(quotePage || new URLSearchParams(location.search).get('cotizar'));
+const requestedTopic = quotePage === 'index' || !quotePage
+  ? new URLSearchParams(location.search).get('cotizar')
+  : quotePage;
+const quoteTopic = quoteTopics.get(requestedTopic);
 if (quoteTopic) {
   const message = 'Hola Santa Teresa, quisiera cotizar ' + quoteTopic + '.';
   const detail = document.getElementById('detalle');
@@ -294,6 +299,7 @@ if (contactForm) {
         // Solo se cuenta el lead cuando Web3Forms confirma el envío
         track('generate_lead', {
           form_name: 'cotizacion',
+          quote_topic: quoteTopic ? requestedTopic : 'general',
           event_type: form.tipo.value.trim().slice(0, 100),
           wa_ref: ref,
           user_data: { email: form.email.value.trim().toLowerCase() },

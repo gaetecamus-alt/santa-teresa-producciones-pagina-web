@@ -1318,3 +1318,20 @@ section[id] { scroll-margin-top: 64px; }
 @media (min-width: 769px) and (max-width: 1100px) {
   .servicios-grid, .product-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+.skip-content {
+  position: fixed; z-index: 999; top: 8px; left: 8px;
+  transform: translateY(-150%); padding: 12px;
+  background: var(--marfil); color: var(--verde);
+}
+.skip-content:focus { transform: none; }
+.quote-notice, .quote-hint {
+  display: block; color: var(--marfil); font-size: 14px; line-height: 1.55;
+}
+.quote-notice { margin: 16px 0; }
+.quote-notice a, .case-example {
+  color: var(--marfil); text-decoration: underline; text-underline-offset: 3px;
+}
+.case-example { display: inline-block; margin-bottom: 24px; line-height: 1.6; }
+html:has(#contactForm:target), html:has(#contacto:target) { scroll-behavior: auto; }
+.video-resumen { max-width: 64ch; margin-top: 16px; line-height: 1.65; }

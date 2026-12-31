@@ -23,3 +23,6 @@ img/favicon.webp
 img/logo*.webp
 img/letras_logo.webp
 marketing/
+
+!img/favicon-48.png
+tests/
