@@ -12,7 +12,7 @@ const REF_RE = /^[A-HJ-NP-Z2-9]{4}$/;
 const LEAD_REF_FIELDS = [
   "gclid", "gbraid", "wbraid", "fbclid",
   "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
-  "landing", "referrer", "page", "link_location",
+  "landing", "referrer", "page", "link_location", "quote_topic",
 ] as const;
 const LEAD_REF_TTL = 180 * 24 * 60 * 60;
 
@@ -37,6 +37,7 @@ async function saveLeadRef(request: Request, url: URL, env: Env): Promise<Respon
   const record: Record<string, string> = { ts: new Date().toISOString(), ref };
   for (const field of LEAD_REF_FIELDS) {
     const value = data[field];
+    if (field === "quote_topic" && !/^[a-z][a-z0-9-]{0,59}$/.test(String(value))) continue;
     if (typeof value === "string" && value) record[field] = value.slice(0, 200);
   }
   // Una clave por ref y día: varios clics del mismo visitante no gastan escrituras

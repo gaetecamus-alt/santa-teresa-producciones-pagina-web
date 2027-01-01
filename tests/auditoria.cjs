@@ -37,6 +37,21 @@ async function visit(browser, url, width, delay = 0) {
   await p.evaluate(() => document.fonts.ready);
   return p;
 }
+async function checkHero(p) {
+  const c = await p.context().newCDPSession(p);
+  await c.send('DOM.enable');
+  await c.send('CSS.enable');
+  const { root } = await c.send('DOM.getDocument');
+  for (const selector of ['.hero-title', '.hero-title em']) {
+    const { nodeId } = await c.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+    const { fonts } = await c.send('CSS.getPlatformFontsForNode', { nodeId });
+    assert.ok(fonts.length && fonts.every(f => f.isCustomFont && f.familyName.includes('Cormorant')),
+      JSON.stringify(fonts));
+  }
+  await c.detach();
+  assert.ok(await p.evaluate(() => window.shift <= .10));
+}
+
 async function run(browser) {
   assert.equal(pages.length, 12);
   for (const width of [320,390,1440]) {
@@ -44,8 +59,21 @@ async function run(browser) {
       const p = await visit(browser,url,width);
       assert.equal(await p.locator('main#contenido').count(),1);
       assert.equal(await p.locator('h1').count(),1);
+      assert.equal(await p.locator('footer a[href*="11p7_65kw9"]').count(),1);
+      await p.evaluate(() => document.querySelectorAll('script[type="application/ld+json"]')
+        .forEach(tag => JSON.parse(tag.textContent)));
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url + width);
+      if (await p.locator('video').count()) {
+        await p.locator('video').evaluate(v => { v.textTracks[0].mode = 'hidden'; });
+        await p.waitForFunction(() => document.querySelector('video').textTracks[0].cues?.length > 0);
+      }
       if (url === '/') {
+        await checkHero(p);
+        await p.locator('.map-link').evaluate(a => {
+          a.addEventListener('click', e => e.preventDefault());
+          a.click();
+        });
+        assert.equal(await p.evaluate(() => dataLayer.filter(d => d.event === 'maps_click').length), 1);
         await p.keyboard.press('Tab');
         await p.keyboard.press('Enter');
         assert.equal(await p.evaluate(() => document.activeElement.id),'contenido');
@@ -68,12 +96,13 @@ async function run(browser) {
           a.click();
         });
         assert.equal((decodeURIComponent(await wa.getAttribute('href')).match(/Ref:/g)||[]).length,1);
-        const direct = p.locator('a[href$="#contactForm"]').first();
-        const link = await direct.count() ? direct : p.locator('main a[href$="#contacto"]').first();
+        const direct = p.locator('a[href$="#contactForm"]:not([href*="desglose"])');
+        const link = await direct.count() ? direct.last() : p.locator('main a[href$="#contacto"]').first();
         await link.click();
         await p.waitForURL('**/*cotizar=*');
         await p.waitForLoadState('load');
         assert.equal((await p.inputValue('#detalle')).trim(),msg);
+        assert.equal(await p.inputValue('input[name=servicio]'), url.slice(1));
         if (p.url().endsWith('#contactForm')) {
           await p.waitForTimeout(900);
           const {y} = await p.locator('#nombre').boundingBox();
@@ -96,6 +125,16 @@ async function run(browser) {
       await p.close();
     }
   }
+  for (const width of [320,390,1440]) {
+    const home = await visit(browser,'/',width,900);
+    await checkHero(home);
+    await home.close();
+  }
+  const quote = await visit(browser,'/arriendo-carpas-eventos',390);
+  await quote.locator('a[href*="desglose=1"]').click();
+  await quote.waitForURL('**/*desglose=1*');
+  assert.match(await quote.inputValue('#detalle'), /total con IVA/);
+  await quote.close();
   const p = await visit(browser,'/?cotizar=desconocido#contactForm',390);
   assert.equal(await p.inputValue('#detalle'),'');
   await p.fill('#nombre','Prueba');
@@ -108,6 +147,8 @@ async function run(browser) {
   await p.click('.form-submit');
   await p.locator('#formSuccess').waitFor();
   assert.equal(await leads(),1);
+  assert.deepEqual(await p.evaluate(() => dataLayer.filter(d => d.event === 'quote_form_start')
+    .map(d => d.quote_topic)), ['general']);
   assert.deepEqual(errors,[]);
   console.log('OK formulario y analítica simulados');
 }

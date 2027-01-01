@@ -195,7 +195,7 @@ function linkLocation(el) {
 // ref del chat para obtener el gclid y subir la conversión offline a Google Ads.
 function saveLeadRef(ref, where) {
   const { ts, ...attr } = attribution;
-  const body = JSON.stringify({ ref, page: location.pathname, link_location: where, ...attr });
+  const body = JSON.stringify({ ...attr, ref, page: location.pathname, link_location: where, quote_topic: quoteKey });
   try {
     if (!navigator.sendBeacon('/api/lead-ref', new Blob([body], { type: 'application/json' }))) throw 0;
   } catch {
@@ -217,13 +217,15 @@ document.addEventListener('click', (e) => {
       url.search = '?text=' + encodeURIComponent(`${text} (Ref: ${ref})`);
       a.href = url.toString();
     }
-    track('whatsapp_click', { link_location: where, wa_ref: ref, quote_topic: quoteTopic ? requestedTopic : 'general' });
+    track('whatsapp_click', { link_location: where, wa_ref: ref, quote_topic: quoteKey });
     reportSantaAdsConversion('whatsapp');
     saveLeadRef(ref, where);
   } else if (/cloudfront\.net\/steresa\/.+\.pdf$/i.test(href)) {
     track('catalog_download', { link_location: where });
   } else if (href.startsWith('mailto:')) {
     track('email_click', { link_location: where });
+  } else if (href.startsWith('https://www.google.com/maps/place/')) {
+    track('maps_click', { link_location: where });
   } else if (href.includes('instagram.com/')) {
     track('instagram_click', { link_location: where });
   }
@@ -249,8 +251,12 @@ const requestedTopic = quotePage === 'index' || !quotePage
   ? new URLSearchParams(location.search).get('cotizar')
   : quotePage;
 const quoteTopic = quoteTopics.get(requestedTopic);
+const quoteKey = quoteTopic ? requestedTopic : 'general';
 if (quoteTopic) {
-  const message = 'Hola Santa Teresa, quisiera cotizar ' + quoteTopic + '.';
+  const breakdown = quoteKey === 'arriendo-carpas-eventos' &&
+    new URLSearchParams(location.search).get('desglose') === '1';
+  const message = 'Hola Santa Teresa, quisiera cotizar ' + quoteTopic + '.' +
+    (breakdown ? ' ¿Me pueden detallar carpa, traslado, montaje, retiro, extras y total con IVA?' : '');
   const detail = document.getElementById('detalle');
   if (detail && !detail.value) detail.value = message + ' ';
   document.querySelectorAll('a[href^="https://wa.me/"]').forEach(link => {
@@ -275,7 +281,11 @@ if (contactForm) {
   const setField = (name, value) => { const input = contactForm.querySelector(`input[name="${name}"]`); if (input) input.value = value || ''; };
   let origen = [attribution.utm_source, attribution.utm_medium].filter(Boolean).join(' / ');
   if (!origen) { try { origen = attribution.referrer ? new URL(attribution.referrer).hostname : 'directo'; } catch { origen = 'directo'; } }
+  setField('servicio', quoteKey);
   setField('origen', origen);
+  contactForm.addEventListener('input', () => {
+    track('quote_form_start', { quote_topic: quoteKey });
+  }, { once: true });
   setField('campana', attribution.utm_campaign);
   setField('keyword', attribution.utm_term);
   setField('gclid', attribution.gclid || attribution.gbraid || attribution.wbraid);
@@ -284,6 +294,7 @@ if (contactForm) {
   contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
+    if (form.querySelector('button[type=submit]').disabled) return;
     const ref = getRef();
     setField('referencia', ref);
     const btn = form.querySelector('button[type=submit]');
@@ -299,7 +310,7 @@ if (contactForm) {
         // Solo se cuenta el lead cuando Web3Forms confirma el envío
         track('generate_lead', {
           form_name: 'cotizacion',
-          quote_topic: quoteTopic ? requestedTopic : 'general',
+          quote_topic: quoteKey,
           event_type: form.tipo.value.trim().slice(0, 100),
           wa_ref: ref,
           user_data: { email: form.email.value.trim().toLowerCase() },

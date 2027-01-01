@@ -132,8 +132,8 @@ nav {
 }
 
 .hero-overlay {
-  position: absolute; inset: 0;
-  background: linear-gradient(135deg, rgba(8,26,21,0.88) 0%, rgba(8,26,21,0.65) 60%, rgba(8,26,21,0.4) 100%);
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, rgba(8,26,21,.90), rgba(8,26,21,.76) 56%, rgba(8,26,21,.32));
 }
 
 .hero-content {
@@ -1335,3 +1335,11 @@ section[id] { scroll-margin-top: 64px; }
 .case-example { display: inline-block; margin-bottom: 24px; line-height: 1.6; }
 html:has(#contactForm:target), html:has(#contacto:target) { scroll-behavior: auto; }
 .video-resumen { max-width: 64ch; margin-top: 16px; line-height: 1.65; }
+
+#hero .hero-eyebrow h1, #hero .hero-title em { color: #f3d28c; }
+#hero .hero-desc { color: var(--marfil); }
+#hero .hero-content { min-width: 0; }
+@media (max-width: 768px) {
+  #hero .hero-overlay { background: rgba(8,26,21,.76); }
+}
+.info-value.map-link { display: block; text-decoration: underline; text-underline-offset: 3px; margin-top: 6px; }
