@@ -132,8 +132,8 @@ nav {
 }
 
 .hero-overlay {
-  position: absolute; inset: 0;
-  background: linear-gradient(110deg, rgba(8,26,21,.90), rgba(8,26,21,.75) 52%, rgba(8,26,21,.32));
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, rgba(8,26,21,.90), rgba(8,26,21,.76) 56%, rgba(8,26,21,.32));
 }
 
 .hero-content {
