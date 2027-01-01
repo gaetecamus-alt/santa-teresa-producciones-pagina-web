@@ -118,3 +118,16 @@ TOKEN=$(openssl rand -hex 24) && printf 'EXPORT_TOKEN=%s\n' "$TOKEN" > .dev.vars
 - Email: contacto@steresa.cl
 - Instagram: [@santateresaproducciones](https://instagram.com/santateresaproducciones)
 - Ubicación: Buin, Región Metropolitana, Chile
+
+## Titulares y estilos de portada
+
+La versión publicada incluye los caracteres de cada título en su HTML. La portada también incluye una copia compacta de css/styles.css para evitar que otra petición bloquee el primer dibujo. Edita la hoja fuente y el texto visible, no los bloques generados.
+
+Después de modificar un titular, crear una página o cambiar la hoja de estilos, ejecuta con Python 3 y las bibliotecas fonttools y brotli disponibles:
+
+```sh
+python3 scripts/hero-fonts.py
+python3 scripts/hero-fonts.py --check
+```
+
+Para las pruebas de navegación, fuentes, movimiento, cotización y cálculo de mesas, usa Chrome y Playwright con `node tests/auditoria.cjs`. Las pruebas interceptan las solicitudes de contacto.

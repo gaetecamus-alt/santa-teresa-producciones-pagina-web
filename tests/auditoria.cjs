@@ -42,14 +42,25 @@ async function checkHero(p) {
   await c.send('DOM.enable');
   await c.send('CSS.enable');
   const { root } = await c.send('DOM.getDocument');
-  for (const selector of ['.hero-title', '.hero-title em']) {
+  const heading = await p.locator('.hero-title').count() ? '.hero-title' : 'main h1';
+  const selectors = [heading];
+  if (await p.locator(heading + ' em').count()) selectors.push(heading + ' em');
+  for (const selector of selectors) {
     const { nodeId } = await c.send('DOM.querySelector', { nodeId: root.nodeId, selector });
     const { fonts } = await c.send('CSS.getPlatformFontsForNode', { nodeId });
     assert.ok(fonts.length && fonts.every(f => f.isCustomFont && f.familyName.includes('Cormorant')),
       JSON.stringify(fonts));
   }
+  if (heading === 'main h1') {
+    for (const selector of ['.page-lead', '.hf-intro p', 'main h2']) {
+      const { nodeId } = await c.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+      if (!nodeId) continue;
+      const { fonts } = await c.send('CSS.getPlatformFontsForNode', { nodeId });
+      assert.ok(fonts.every(f => f.isCustomFont), selector + JSON.stringify(fonts));
+    }
+  }
   await c.detach();
-  assert.ok(await p.evaluate(() => window.shift <= .10));
+  if (heading === '.hero-title') assert.ok(await p.evaluate(() => window.shift <= .10));
 }
 
 async function run(browser) {
@@ -67,8 +78,14 @@ async function run(browser) {
         await p.locator('video').evaluate(v => { v.textTracks[0].mode = 'hidden'; });
         await p.waitForFunction(() => document.querySelector('video').textTracks[0].cues?.length > 0);
       }
+      await checkHero(p);
+      if (url === '/arriendo-carpas-eventos') {
+        for (const [guests, expected] of [['120','15 mesas'],['180','23 mesas'],['8','1 mesa'],['0','Ingresa'],['501','Ingresa'],['1.5','Ingresa']]) {
+          await p.fill('#guest-count', guests);
+          assert.ok((await p.innerText('.table-planner output')).startsWith(expected));
+        }
+      }
       if (url === '/') {
-        await checkHero(p);
         await p.locator('.map-link').evaluate(a => {
           a.addEventListener('click', e => e.preventDefault());
           a.click();
@@ -130,6 +147,18 @@ async function run(browser) {
     await checkHero(home);
     await home.close();
   }
+  for (const url of [...pages.slice(1), '/404']) {
+    const page = await visit(browser,url,390,900);
+    await checkHero(page);
+    await page.close();
+  }
+  const carousel = await visit(browser,'/',390);
+  carousel.setDefaultTimeout(9000);
+  await carousel.waitForSelector('.hero-slide:nth-child(2).is-active');
+  await carousel.click('.hero-slide-toggle');
+  assert.equal(await carousel.innerText('.hero-slide-toggle'),'Reproducir imágenes');
+  await carousel.close();
+  console.log('OK fuentes, carrusel y cálculo de mesas');
   const quote = await visit(browser,'/arriendo-carpas-eventos',390);
   await quote.locator('a[href*="desglose=1"]').click();
   await quote.waitForURL('**/*desglose=1*');
