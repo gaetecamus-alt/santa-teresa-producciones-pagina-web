@@ -15,7 +15,7 @@ root = Path(__file__).resolve().parents[1]
 
 def face(text, italic, weight):
     suffix = '-italic' if italic else ''
-    font = TTFont(root / f'fonts/cormorant-garamond{suffix}.woff2')
+    font = TTFont(root / f'fonts/cormorant-garamond{suffix}.woff2', recalcTimestamp=False)
     instantiateVariableFont(font, {'wght': weight}, inplace=True)
     if not set(map(ord, text)).issubset(font.getBestCmap()):
         raise ValueError('Faltan glifos en la tipografía original: ' + text)
