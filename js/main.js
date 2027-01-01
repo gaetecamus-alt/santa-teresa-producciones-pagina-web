@@ -327,3 +327,22 @@ if (contactForm) {
     }
   });
 }
+
+// Estimación de mesas de ocho. La cantidad de invitados queda en el navegador.
+const planner = document.querySelector('.table-planner');
+if (planner) {
+  const count = planner.querySelector('input');
+  const result = planner.querySelector('output');
+  const update = () => {
+    const guests = count.valueAsNumber;
+    if (!Number.isInteger(guests) || !count.validity.valid) {
+      result.value = 'Ingresa un número entero de 1 a 500.';
+      return;
+    }
+    const tables = Math.ceil(guests / 8);
+    result.value = tables === 1 ? '1 mesa de ocho.' : tables + ' mesas de ocho.';
+  };
+  count.addEventListener('input', update);
+  update();
+  planner.hidden = false;
+}
