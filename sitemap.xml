@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://steresa.cl/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image><image:loc>https://steresa.cl/img/og-image.jpg</image:loc></image:image>
     <image:image><image:loc>https://steresa.cl/img/carpa-beduina-laguna.webp</image:loc></image:image>
     <image:image><image:loc>https://steresa.cl/img/hero.webp</image:loc></image:image>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://steresa.cl/arriendo-carpas-eventos</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image><image:loc>https://steresa.cl/img/carpa-beduina-exterior.webp</image:loc></image:image>
     <image:image><image:loc>https://steresa.cl/img/carpa-beduina-laguna.webp</image:loc></image:image>
   </url>
@@ -36,21 +36,21 @@
   </url>
   <url>
     <loc>https://steresa.cl/matrimonios</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image><image:loc>https://steresa.cl/img/hero.webp</image:loc></image:image>
     <image:image><image:loc>https://steresa.cl/img/img4063.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://steresa.cl/eventos-corporativos</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image><image:loc>https://steresa.cl/img/lounge-bajo-carpa.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://steresa.cl/politica-de-privacidad</loc>
     <lastmod>2026-11-03</lastmod>
   </url>
-  <url><loc>https://steresa.cl/huechuraba-fest</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://steresa.cl/canal-13</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://steresa.cl/matrimonio-noviciado</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://steresa.cl/fundo-el-molino</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://steresa.cl/huechuraba-fest</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://steresa.cl/canal-13</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://steresa.cl/matrimonio-noviciado</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://steresa.cl/fundo-el-molino</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

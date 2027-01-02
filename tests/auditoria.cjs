@@ -74,12 +74,30 @@ async function run(browser) {
       await p.evaluate(() => document.querySelectorAll('script[type="application/ld+json"]')
         .forEach(tag => JSON.parse(tag.textContent)));
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url + width);
+      assert.equal(await p.locator('link[rel="canonical"]').getAttribute('href'), 'https://steresa.cl' + url);
       if (await p.locator('video').count()) {
+        assert.equal(await p.locator('.case-notes #montaje').count(), 1);
+        assert.ok(await p.locator('.case-notes a').count() > 0);
         await p.locator('video').evaluate(v => { v.textTracks[0].mode = 'hidden'; });
         await p.waitForFunction(() => document.querySelector('video').textTracks[0].cues?.length > 0);
       }
       await checkHero(p);
       if (url === '/arriendo-carpas-eventos') {
+        const budget = p.locator('.quote-compare output');
+        await p.fill('#budget-a', '1200000');
+        await p.fill('#budget-b', '1440000');
+        assert.match(await budget.innerText(), /10.000.*12.000.*A cuesta .*240.000 menos/);
+        await p.fill('#budget-a', '1440000');
+        assert.match(await budget.innerText(), /mismo/);
+        await p.fill('#budget-a', '1500000');
+        assert.match(await budget.innerText(), /B cuesta .*60.000 menos/);
+        for (const value of ['', '0', '501', '2.5']) {
+          await p.fill('#budget-guests', value);
+          assert.match(await budget.innerText(), /Ingresa/);
+        }
+        await p.fill('#budget-guests', '120');
+        await p.fill('#budget-b', '-1');
+        assert.match(await budget.innerText(), /Ingresa/);
         for (const [guests, expected] of [['120','15 mesas'],['180','23 mesas'],['8','1 mesa'],['0','Ingresa'],['501','Ingresa'],['1.5','Ingresa']]) {
           await p.fill('#guest-count', guests);
           assert.ok((await p.innerText('.table-planner output')).startsWith(expected));
