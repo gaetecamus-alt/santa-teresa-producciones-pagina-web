@@ -1353,3 +1353,35 @@ html:has(#contactForm:target), html:has(#contacto:target) { scroll-behavior: aut
 .table-planner label, .table-planner output { font-weight:500; }
 .table-planner input { width:100px; max-width:100%; margin:8px; padding:10px; border:1px solid var(--verde); font:inherit; }
 .table-planner output, .table-planner small { display:block; margin-top:10px; line-height:1.5; }
+
+.case-notes {
+  max-width: 72ch;
+  margin: clamp(32px, 5vw, 72px) auto;
+  padding: 32px 0 0;
+  border-top: 1px solid var(--dorado);
+  color: var(--verde);
+}
+.case-notes p { line-height: 1.8; margin: 0 0 1em; color: #414940; }
+.case-notes h3, .content-text #propuesta, #capacidad ~ h3 { margin: 1em 0 .45em; font: 500 28px/1.2 'Cormorant Garamond', serif; }
+.case-notes a { color: var(--verde); text-decoration: underline; text-underline-offset: 4px; }
+.quote-compare {
+  min-width: 0;
+  margin: 28px 0;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--dorado);
+  color: var(--verde);
+}
+.quote-compare:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; }
+.quote-compare legend { padding: 0 8px; font: 500 25px/1.2 'Cormorant Garamond', serif; }
+.quote-compare p, .quote-compare output { grid-column: 1 / -1; }
+.quote-compare input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--verde);
+  font: inherit;
+  font-size: 16px;
+  padding: 12px;
+}
+.quote-compare output { background: var(--marfil); padding: 14px; line-height: 1.6; }
+#montaje, #propuesta { scroll-margin-top: 100px; }
